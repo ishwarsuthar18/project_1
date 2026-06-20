@@ -1,7 +1,7 @@
 import { asyncHandler } from "../utilis/asynchandler.js"
 import {Apierror} from "../utilis/Apierror.js"
 import {user} from "../models/user.model.js"// for check for is it allready  exists ?
-import {uploadoncloudnary} from "../utilis/cloudinary.js"// for checking if cloudnary me gya ki nahi 
+import {uploadoncloudinary} from "../utilis/cloudinary.js"// for checking if cloudnary me gya ki nahi 
 import { Apiresponse } from "../utilis/Apiresponse.js"// ok ok hai 
 
 
@@ -22,8 +22,9 @@ const registeruser=asyncHandler(async(req,res)=>{
    //remove password and refresh token field from reponse
    //check for user creation
    //return res 
+  // console.log("hello u r in user")
    const {fullname,email,username,password}=req.body
-   console.log("email:"+email);
+   //console.log("email:"+email);
 
   /* if(fullname===""){
     throw new Apierror(400,"fullname is required ")
@@ -35,13 +36,13 @@ const registeruser=asyncHandler(async(req,res)=>{
     ){
         throw new Apierror(400,"all fields are required")
     }
-    const existeduser= user.findone({
+    const existeduser= await user.findOne({
         $or:[{ username },{ email }]
     })
 
     if(existeduser){
         throw new Apierror(409,"user with email or username already exists")
-    
+
     }
     const avatarlocalpath=req.files?.avatar[0]?.path;
     const coverimagelocalpath=req.files?.coverimage[0]?.path;
@@ -50,26 +51,27 @@ const registeruser=asyncHandler(async(req,res)=>{
         throw new Apierror(400,"avatar file si required ")
     }
 //    coverimagelocalpa
-   const avatar=await uploadoncloudnary(avatarlocalpath);// will upload on cloudnary 
-  const coverimage=await uploadoncloudnary(coverimagelocalpath) // will upload on cloudnary
+   const avatar=await uploadoncloudinary(avatarlocalpath);// will upload on cloudnary 
+  const coverimage=await uploadoncloudinary(coverimagelocalpath) // will upload on cloudnary
 
   if(!avatar){
     throw new Apierror(400,"avatar file is required ")
   }
 
-  user.create({
+ const newuser= await user.create({
     fullname,
     avatar:avatar.url,
     coverimage:coverimage?.url ||"",
     email,
     password,
-    username:username.tolowerCase(),
+    username:username.toLowerCase(),
 
 
   })
-  const createduser=await user.findByIdd(user._id).select(
+  const createduser=await user.findById(newuser._id).select(
     "-password -reftoken"// syntax thoda ajeeb hai lekin kam chal jayega 
   )
+  //console.log("created user is ",createduser);// return null but why ?->solved 
   if(!createduser){
     throw new Apierror("500","something went wrong while registering the user ");
   }

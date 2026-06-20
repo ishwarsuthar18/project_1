@@ -1,4 +1,4 @@
-//import cloudinary from 'cloudinary';
+import cloudinary from 'cloudinary';
 //import fs from 'fs';
 
 cloudinary.config({ 
@@ -20,3 +20,4 @@ const uploadoncloudinary=async (localfilepath)=>{
         return null;
     }
 }
+export {uploadoncloudinary};

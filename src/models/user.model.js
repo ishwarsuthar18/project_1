@@ -1,6 +1,7 @@
 import mongoose  from 'mongoose';
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
+import {video} from './video.model.js';
 
 const userSchema=new mongoose.Schema({
     username:{
@@ -45,8 +46,8 @@ const userSchema=new mongoose.Schema({
     },
     watchHistory :[
         {
-            type:mongoose.Schema.Types.objectId,
-            ref:Video,
+            type:mongoose.Schema.Types.ObjectId,
+            ref:{video},
         }
     ],
     password:{
@@ -55,20 +56,24 @@ const userSchema=new mongoose.Schema({
     reftoken:{
         type:String,
     }
-},{timestamps=true})
+},{timestamps:true})
 
-userSchema.pre("save",async function(next){
+userSchema.pre("save",async function(){
     //if(!this.ismodified("password")) return next();// negative check 
     if(this.isModified("password")){
     this.password=await bcrypt.hash(this.password,10);
-    next();}
+   // next();
+   }
 });
 userSchema.methods.isPasswordCorrect=async function (password){
     return await bcrypt.compare(password,this.password);
 }
 
 userSchema.methods.generateAccessToken=function(){
-    return jwt.sign({id:this._id,email=this.email,username:this.username,fullname:this.fullname},
+    return jwt.sign({id:this._id,
+        email:this.email,
+        username:this.username,
+        fullname:this.fullname},
     process.env.ACCESS_TOKEN_SECRET,
     {expiresIn:process.env.ACCESS_TOKEN_EXPIRES_IN})
 }
@@ -79,4 +84,4 @@ userSchema.methods.generateRefreshToken=function(){
 }
 
 
-export const user=mongoose.Schema.model("user",userSchema);
+export const user=mongoose.model("user",userSchema);
