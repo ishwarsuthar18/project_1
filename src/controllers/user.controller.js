@@ -6,6 +6,20 @@ import { Apiresponse } from "../utilis/Apiresponse.js"// ok ok hai
 
 
 
+const generateAcessAndRefereshTokens=async(userID)=>{
+  try{
+    const user =await user.findById(userID);
+    const accessToken=user.generateAccessToken();
+    const refreshToken=user.generateRefreshToken();
+    user.refreshToken=refreshToken
+    user.save({ValidateBeforeSave:false})//check nahi krega sidha save kr lega 
+    return {accessToken,refreshToken}
+
+  }catch(error){
+    throw new Apierror(500,"something went wrong while generating refresh and access token")
+  }
+}
+
 
 
 
@@ -84,4 +98,49 @@ const registeruser=asyncHandler(async(req,res)=>{
 
 
 })
-export {registeruser}
+
+
+
+
+
+
+
+
+
+const loginuser = asyncHandler(async(req,res)=>{
+// take input 
+//  username or email
+// find the user 
+//password chack
+//access and refresh token
+//send cookie
+const {email,username,password}=req.body
+
+if(!username ||!email){
+  throw new Apierror(400,"username or password is required")
+}
+const newuser=await user.findOne({
+  $or:[{username},{email}]
+})
+const isPasswordvalid=await user.isPasswordCorrect(password)
+
+if(!isPasswordvalid){
+  throw new Apierror(401,"invalid user credentials")
+}
+
+const {accessToken,refreshToken}=await generateAccessAndRefereshTokens(user._id)
+cxzfjl
+     4   
+
+})
+
+
+
+
+
+
+
+export {
+  registeruser,
+  loginuser
+}
