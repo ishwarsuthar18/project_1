@@ -8,11 +8,11 @@ import { Apiresponse } from "../utilis/Apiresponse.js"// ok ok hai
 
 const generateAcessAndRefereshTokens=async(userID)=>{
   try{
-    const user =await user.findById(userID);
-    const accessToken=user.generateAccessToken();
-    const refreshToken=user.generateRefreshToken();
-    user.refreshToken=refreshToken
-    user.save({ValidateBeforeSave:false})//check nahi krega sidha save kr lega 
+    const founduser =await user.findById(userID);
+    const accessToken=founduser.generateAccessToken();
+    const refreshToken=founduser.generateRefreshToken();
+    founduser.refreshToken=refreshToken
+     awaitfounduser.save({ValidateBeforeSave:false})//check nahi krega sidha save kr lega 
     return {accessToken,refreshToken}
 
   }catch(error){
@@ -122,16 +122,71 @@ if(!username ||!email){
 const newuser=await user.findOne({
   $or:[{username},{email}]
 })
-const isPasswordvalid=await user.isPasswordCorrect(password)
+const isPasswordvalid=await newuser.isPasswordCorrect(password)
 
 if(!isPasswordvalid){
   throw new Apierror(401,"invalid user credentials")
 }
 
-const {accessToken,refreshToken}=await generateAccessAndRefereshTokens(user._id)
-cxzfjl
-     4   
+const {accessToken,refreshToken}=await generateAccessAndRefereshTokens(newuser._id)
 
+const loggedinuser=await user.findById(newuser._id).
+select("-password -refreshToken")
+
+const options={
+  httpOnly:true,
+  secure:true
+}
+
+return res
+.status(200)
+.cookie("accessToken",accessToken,options)
+.cookie("refreshToken",refreshToken,options)
+.json(
+  new Apiresponse(
+    200,
+    {
+      user:loggedinuser,accessToken,
+      refreshToken
+
+    },
+    "user logged in sucessfully"
+  )
+)
+
+
+ 
+
+})
+
+
+
+
+const logoutuser=asyncHandler(async(req,res)=>{
+// verify jwt ke bad likhna start karunga 
+// likh diya varifyjwt 
+ await user.findByIdAndUpdate(
+  req.user._id,
+  {
+    $set:{
+      refreshToken:undefined
+    }
+  },
+  {
+    new:true
+  }
+ )
+
+ //options
+ const options={
+  httpOnly:true,
+  secure:true
+ }
+
+ return res.status(200)
+ .clearcookie("accessToken",options)
+ .clearcookie("refreshToken",options)
+ .json(new Apiresponse(200,{},"user logged out successfully"))
 })
 
 
@@ -142,5 +197,6 @@ cxzfjl
 
 export {
   registeruser,
-  loginuser
+  loginuser,
+  logoutuser
 }
