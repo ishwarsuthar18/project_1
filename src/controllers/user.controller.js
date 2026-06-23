@@ -2,8 +2,8 @@ import { asyncHandler } from "../utilis/asynchandler.js"
 import {Apierror} from "../utilis/Apierror.js"
 import {user} from "../models/user.model.js"// for check for is it allready  exists ?
 import {uploadoncloudinary} from "../utilis/cloudinary.js"// for checking if cloudnary me gya ki nahi 
-import { Apiresponse } from "../utilis/Apiresponse.js"// ok ok hai 
-import {jwt} from "jsonwebtoken"
+import { Apiresponse } from "../utilis/Apiresponse.js"// ok ok hai ;
+import jwt from "jsonwebtoken"
 
 
 
@@ -117,12 +117,15 @@ const loginuser = asyncHandler(async(req,res)=>{
 //send cookie
 const {email,username,password}=req.body
 
-if(!username ||!email){
+if(!(username ||email)){
   throw new Apierror(400,"username or password is required")
 }
 const newuser=await user.findOne({
   $or:[{username},{email}]
 })
+if(!newuser){
+  console.log("no user found with this username or email")
+}
 const isPasswordvalid=await newuser.isPasswordCorrect(password)
 
 if(!isPasswordvalid){
