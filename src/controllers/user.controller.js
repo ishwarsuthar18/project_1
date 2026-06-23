@@ -19,7 +19,7 @@ const generateAcessAndRefereshTokens=async(userID)=>{
   }catch(error){
     throw new Apierror(500,"something went wrong while generating refresh and access token")
   }
-}
+}// no need of async handler
 
 
 
@@ -99,10 +99,6 @@ const registeruser=asyncHandler(async(req,res)=>{
 
 
 })
-
-
-
-
 
 
 
@@ -244,9 +240,130 @@ try{
 
 
 
+
+const changecurrentpassword=asyncHandler(async(req,res)=>{
+   const {oldpassword,newpassword}=req.body
+
+   const newuser= await user.findById(req.newuser?._id)// ek middleware lg denge jisse pta chal jayega user ka to 
+   const ispasswordcorrect=await newuser.isPasswordCorrect(oldpassword)
+
+   if(!ispasswordcorrect){
+    throw new Apierror(400,"invalid old password ")
+   }
+   newuser.password=newpassword
+   newuser.save({ValidateBeforeSave:false})//save to kr diya ab response bhej deta hu 
+
+   return res
+   .status(200)
+   .json(new Apiresponse(200,{},"password changed successfully"))
+
+})
+
+
+
+
+const getCurrentuser=asyncHandler(async(req,res)=>{
+   return res
+   .status(200)
+   .json(200,req.newuser,"current user fethched successfully")
+})
+
+
+
+
+const updateAccountdetails=asyncHandler(async(req,res)=>{
+  const {fullname,email}=req.body
+
+  if(!fullname||!email){
+    throw new Apierror(400,"all fields are required")
+  }
+
+  const newuser=user.findByIdAndUpdate(
+    req.newuser?._id,
+    {$set :{
+       fullname,
+       email:email,//konsa bhi syntax use kro ye wala ya ye wala sb sahi hi hai
+    }},
+    {new:true}
+  ).select("-password")
+
+  return res
+  .status(200)
+  .json(new Apiresponse(200,newuser,"account details updated successfully"))
+})
+
+
+
+
+const updateuseravatar=asyncHandler(async(req,res)=>{
+  const avatarlocalpath=req.file?.path
+
+  if(!avatarlocalpath){
+    throw new Apierror(400,"avatar file is missing")
+  }
+  
+  const avatar=await uploadoncloudinary(avatarlocalpath)
+
+  await user.findByIdAndUpdate(
+    req.newuser._id,
+    {
+      $set:{
+        avatar:avatar.url,
+      }
+    },
+    {new:true}
+  ).select("-password")
+
+ return res
+ .status(200)
+ .json(
+  new Apiresponse(200,user,"avatar image updated successfully")
+ )
+})
+
+
+
+
+const updateusercoverimage=asyncHandler(async(req,res)=>{
+  const coverimagelocalpath=req.file?.path
+
+  if(!coverimagelocalpathlocalpath){
+    throw new Apierror(400,"avatar file is missing")
+  }
+  
+  const coverimage=await uploadoncloudinary(coverimagelocalpath)
+
+  await user.findByIdAndUpdate(
+    req.newuser._id,
+    {
+      $set:{
+        coverimage:coverimage.url,
+      }
+    },
+    {new:true}
+  ).select("-password")
+
+ return res
+ .status(200)
+ .json(
+  new Apiresponse(200,user,"cover image updated successfully")
+ )
+})
+
+
+
+
+
+
+
 export {
   registeruser,
   loginuser,
   logoutuser,
-  refreshAccessToken
+  refreshAccessToken,
+  changecurrentpassword,
+  getCurrentuser,
+  updateAccountdetails,
+  updateuseravatar,
+  updateusercoverimage
 }
