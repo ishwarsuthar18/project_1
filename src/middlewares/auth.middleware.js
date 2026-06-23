@@ -1,7 +1,7 @@
 //its like Authorization:Bearer <token>
 import { Apierror } from "../utilis/Apierror.js";
 import { asyncHandler } from "../utilis/asynchandler.js";
-import {jwt} from "jsonwebtoken;"
+import {jwt} from "jsonwebtoken";
 import {user} from  "../models/user.model.js"
 
 export const verifyJWT=asyncHandler(async(req,res,next)=>{

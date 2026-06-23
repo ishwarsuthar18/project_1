@@ -3,6 +3,7 @@ import {Apierror} from "../utilis/Apierror.js"
 import {user} from "../models/user.model.js"// for check for is it allready  exists ?
 import {uploadoncloudinary} from "../utilis/cloudinary.js"// for checking if cloudnary me gya ki nahi 
 import { Apiresponse } from "../utilis/Apiresponse.js"// ok ok hai 
+import {jwt} from "jsonwebtoken"
 
 
 
@@ -192,11 +193,57 @@ const logoutuser=asyncHandler(async(req,res)=>{
 
 
 
+const refreshAccessToken=asyncHandler(async(req,res)=>{
+try{
+  const incomingRefreshToken=req.cookies.refreshToken||req.body.refreshToken
+
+  if(incomingRefreshToken){
+    throw new Apierror(401,"unauthorized request")
+  }
+
+  const decodedToken=jwt.verify(
+    incomingRefreshToken,
+    process.env.REFRESH_TOKEN_SECRET
+  )
+  const newuser=await user.findById(decodedToken?._id)
+
+  if(!user){
+    throw new Apierror(401,"invalid refresh Token")
+  }
+  
+  if(incomingRefreshToken!==newuser?.refreshtoken){
+    throw new Apierror(401,"invalid refresh Token")
+  }
+  const option={
+    httpOnly:true,
+    secure:true
+  }
+ const {accessToken,newrefreshToken}= await generateAcessAndRefereshTokens(user._id)
+ 
+  return res
+  .status(200)
+  .cookie("accessToken",accessToken,option)
+  .cookie("refreshToken",newrefreshToken,option)
+  .json(
+    new Apiresponse(
+      200,
+      {accessToken,refreshToken:newrefreshToken}
+    )
+  )
+  
+
+
+}catch(error){
+     throw new Apierror(401,error.message||"invalid refresh Token")
+}
+
+})
 
 
 
 export {
   registeruser,
   loginuser,
-  logoutuser
+  logoutuser,
+  refreshAccessToken
 }
