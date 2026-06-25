@@ -355,6 +355,83 @@ const updateusercoverimage=asyncHandler(async(req,res)=>{
 
 
 
+const getUserchannelprofile=asyncHandler(async(req,res)=>{
+  const username=req.params //params se hi le lete hai
+
+  if(!username?.trim()){
+    throw new Apierror(400,"username is missing");
+  }
+  //generate channel ye gpt krke vaos smj lena 
+  const channel=await user.aggregate([
+    {
+      $match:{
+           username:username?.toLowerCase()
+      }
+    },
+    {
+      $lookup:{
+        from:"subscriptions",
+        localField:"_id",
+        foreignField:"channel",
+        as:"subscribers"
+      }
+    },
+    {
+      $lookup:{
+        from:"subscriptions",
+        localField:"_id",
+        foreignField:"channel",
+        as:"subscriberto"
+      }
+    },
+    {
+      $addFields:{
+        subscriberscount:{
+          $size:"$subscribers"
+        },
+        channelssubscribedtocount:{
+          $size:"$subscribedto"
+        },
+        issubscribed:{
+          $cond:{
+            if:{$in:[req.user?._id,"$subscribers.subscriber"]},
+            than:true,
+            else:false,
+          }
+        }
+      }
+    },
+    {
+      $project:{
+        fullname:1,
+        username:1,
+        subscriberscount:1,
+        channelssubscribedtocount:1,
+        issubscribed:1,
+        avatar:1,
+        coverimage:1,
+        email:1,
+      }
+
+    }
+  ])
+
+  if(!channel?.length){
+    throw new Apierror(400,"channel doees not exists")
+  }
+
+  return res
+  .status(200)
+  .json(
+    new Apiresponse(200,channel[0],"user channel fetched successfully")
+  )
+})
+
+
+
+
+
+
 
 export {
   registeruser,
@@ -365,5 +442,6 @@ export {
   getCurrentuser,
   updateAccountdetails,
   updateuseravatar,
-  updateusercoverimage
+  updateusercoverimage,
+  getUserchannelprofile
 }
