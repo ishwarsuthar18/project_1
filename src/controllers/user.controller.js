@@ -7,13 +7,13 @@ import jwt from "jsonwebtoken"
 
 
 
-const generateAcessAndRefereshTokens=async(userID)=>{
+const generateAccessAndRefereshTokens=async(userID)=>{
   try{
     const founduser =await user.findById(userID);
     const accessToken=founduser.generateAccessToken();
     const refreshToken=founduser.generateRefreshToken();
     founduser.refreshToken=refreshToken
-     awaitfounduser.save({ValidateBeforeSave:false})//check nahi krega sidha save kr lega 
+    await founduser.save({ValidateBeforeSave:false})//check nahi krega sidha save kr lega 
     return {accessToken,refreshToken}
 
   }catch(error){
@@ -165,8 +165,9 @@ return res
 const logoutuser=asyncHandler(async(req,res)=>{
 // verify jwt ke bad likhna start karunga 
 // likh diya varifyjwt 
+console.log("user is ",req.newuser)
  await user.findByIdAndUpdate(
-  req.user._id,
+  req.newuser.id,
   {
     $set:{
       refreshToken:undefined
@@ -184,8 +185,8 @@ const logoutuser=asyncHandler(async(req,res)=>{
  }
 
  return res.status(200)
- .clearcookie("accessToken",options)
- .clearcookie("refreshToken",options)
+ .clearCookie("accessToken",options)
+ .clearCookie("refreshToken",options)
  .json(new Apiresponse(200,{},"user logged out successfully"))
 })
 

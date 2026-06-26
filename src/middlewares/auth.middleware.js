@@ -15,13 +15,17 @@ export const verifyJWT=asyncHandler(async(req,res,next)=>{
 
     const decodedToken= jwt.verify(token,process.env.ACCESS_TOKEN_SECRET)
 
-
-    const newuser=await user.findByID(decodedToken?._id).select("-password  -refreshToken")
-
+    if(!decodedToken){
+        console.log("no decoded token")
+    }
+    console.log(decodedToken)
+    console.log(decodedToken?.id)// ok to is pure me dotid use hoga
+    const newuser=await user.findById(decodedToken?.id).select("-password  -refreshToken")
+    //console.log(newuser)
     if(!newuser){
         throw new Apierror(401,"no user with this access token ")
     }
-
+    //console.log(newuser)
     req.newuser=newuser;
     next()
     }catch(error){
