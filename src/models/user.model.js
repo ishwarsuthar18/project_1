@@ -44,7 +44,7 @@ const userSchema=new mongoose.Schema({
        // trim:true,
        // index:true,
     },
-    watchHistory :[
+    watchhistory :[
         {
             type:mongoose.Schema.Types.ObjectId,
             ref:{video},

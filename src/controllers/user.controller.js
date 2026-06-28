@@ -1,9 +1,10 @@
 import { asyncHandler } from "../utilis/asynchandler.js"
 import {Apierror} from "../utilis/Apierror.js"
-import {user} from "../models/user.model.js"// for check for is it allready  exists ?
+import {user, user} from "../models/user.model.js"// for check for is it allready  exists ?
 import {uploadoncloudinary} from "../utilis/cloudinary.js"// for checking if cloudnary me gya ki nahi 
 import { Apiresponse } from "../utilis/Apiresponse.js"// ok ok hai ;
 import jwt from "jsonwebtoken"
+import mongoose from "mongoose"
 
 
 
@@ -432,6 +433,63 @@ const getUserchannelprofile=asyncHandler(async(req,res)=>{
 
 
 
+const getwatchhistory=asyncHandler(async(req,res)=>{
+  // write pipelines 
+  const user=await user.aggregate([
+    {
+      $match:{
+        _id:new mongoose.Types.ObjectId(req.user._id),
+      }
+    },
+    {
+      $lookup:{
+        from:"video",
+        localField:"watchhistory",
+        foreignField:"_id",
+        as:"watchhistory",
+        pipline:[
+          {
+            $lookup:{
+              from:"users",
+              localField:"owner",
+              foreignField:"_id",
+              as:"owner",
+              pipeline:[
+                {
+                  $project:{
+                    fullname:1,
+                    username:1,
+                    avatar:1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            $addFields:{
+              owner:{
+                $first:"$owner"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ])
+
+  return res
+  .status(200)
+  .json(
+    new Apiresponse(
+      200,
+      user[0].watchhistory,
+      "watch history fatched successfully"
+    )
+  )
+})
+
+
+
 
 
 export {
@@ -444,5 +502,6 @@ export {
   updateAccountdetails,
   updateuseravatar,
   updateusercoverimage,
-  getUserchannelprofile
+  getUserchannelprofile,
+  getwatchhistory,
 }
